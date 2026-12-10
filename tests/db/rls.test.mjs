@@ -32,6 +32,8 @@ const rows = async (who, sql) => (await as(who, sql)).rows;
 await throws('X', `select claim_super_admin('X')`, 'other email cannot claim Super Admin');
 await as('S', `select claim_super_admin('Super')`); ok(true, 'reserved email claims Super Admin');
 await throws('A', `select claim_super_admin('A')`, 'second claim blocked');
+ok((await rows(null, `select * from private_settings`)).length === 0 && (await rows('S', `select * from private_settings`)).length === 0, 'reserved admin email hidden from anon and signed-in users');
+ok(!('reserved_admin_email' in (await rows(null, `select * from settings`))[0]), 'public settings no longer carry the admin email');
 await as('O', `select register_company('{"name":"Starlight","city":"Accra"}'::jsonb, 'Kwame')`);
 ok((await rows('O', `select status from my_profile()`))[0].status === 'pending', 'new organiser is pending');
 ok((await rows('O', `select status from companies`)).length === 1, 'pending organiser sees own pending company');
