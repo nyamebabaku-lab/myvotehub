@@ -8,3 +8,4 @@ supabase/.temp/
 supabase/functions/.env
 tests/live/*.png
 tests/live/node_modules
+release/

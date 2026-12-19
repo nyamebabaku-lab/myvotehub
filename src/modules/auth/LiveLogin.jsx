@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { LogIn, ShieldCheck } from 'lucide-react';
-import { ADMIN_APP, IS_NATIVE, APK_URL, ADMIN_APK_URL } from '../../config';
+import { ADMIN_APP, AUDITIONS_APP, IS_NATIVE, APK_URL, ADMIN_APK_URL, AUDITIONS_APK_URL } from '../../config';
 import { signIn, enter, requestAdmin } from '../../lib/accounts';
 import { Button, Field, Input, Tabs, toast } from '../../components/ui';
 import AuthLayout from './AuthLayout';
@@ -40,7 +40,7 @@ export default function LiveLogin() {
   return (
     <AuthLayout>
       <h2 className="text-2xl font-extrabold text-slate-900 dark:text-white">{ADMIN_APP ? 'Admin sign in' : 'Sign in'}</h2>
-      <p className="mt-1 text-sm text-slate-500">{ADMIN_APP ? 'For MyVoteHub staff. New admins need approval from a Super Admin.' : 'For event organisers, their team and judges. Voters don’t need an account.'}</p>
+      <p className="mt-1 text-sm text-slate-500">{ADMIN_APP ? 'For MyVoteHub staff. New admins need approval from a Super Admin.' : AUDITIONS_APP ? 'For audition organisers and judges. Contestants don’t need an account — they scan the QR code.' : 'For event organisers, their team and judges. Voters don’t need an account.'}</p>
       {ADMIN_APP && <Tabs className="mt-6" value={tab} onChange={setTab} tabs={[{ value: 'in', label: 'Sign in' }, { value: 'up', label: 'Request admin access' }]} />}
       <form onSubmit={submit} className="mt-6 space-y-4">
         {tab === 'up' && <Field label="Full name"><Input value={f.name} onChange={set('name')} autoComplete="name" /></Field>}
@@ -58,8 +58,8 @@ export default function LiveLogin() {
         </div>
       )}
       {!IS_NATIVE && (
-        <a href={ADMIN_APP ? ADMIN_APK_URL : APK_URL} className="mt-6 block text-center text-sm font-bold text-brand-600 hover:underline">
-          Download the {ADMIN_APP ? 'MyVoteHub Admin' : 'MyVoteHub'} app for Android
+        <a href={ADMIN_APP ? ADMIN_APK_URL : AUDITIONS_APP ? AUDITIONS_APK_URL : APK_URL} className="mt-6 block text-center text-sm font-bold text-brand-600 hover:underline">
+          Download the {ADMIN_APP ? 'MyVoteHub Admin' : AUDITIONS_APP ? 'MyVoteHub Auditions' : 'MyVoteHub'} app for Android
         </a>
       )}
       {tab === 'in' && (

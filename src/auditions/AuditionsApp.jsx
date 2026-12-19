@@ -13,6 +13,10 @@ import Home from './public/Home';
 const Register = lazy(() => import('./public/Register'));
 const Status = lazy(() => import('./public/Status'));
 const Login = lazy(() => import('../modules/auth/LiveLogin'));
+const Signup = lazy(() => import('../modules/auth/Signup'));
+const Onboard = lazy(() => import('../modules/public/Onboard'));
+const Privacy = lazy(() => import('../modules/public/Legal').then((m) => ({ default: m.Privacy })));
+const Terms = lazy(() => import('../modules/public/Legal').then((m) => ({ default: m.Terms })));
 const Notifications = lazy(() => import('../modules/dashboard/Notifications'));
 const StaffHome = lazy(() => import('./staff/Home'));
 const Builder = lazy(() => import('./staff/Builder'));
@@ -43,8 +47,12 @@ export default function AuditionsApp() {
             <Route path="/" element={<Home />} />
             <Route path="/join/:code" element={<Register />} />
             <Route path="/me/:token" element={<Status />} />
+            <Route path="/onboard" element={<Onboard />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
           </Route>
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
           <Route path="/app" element={<AccountGate><AppShell /></AccountGate>}>
             <Route index element={<StaffHome />} />
             <Route path="new" element={<OrganiserOnly><Builder /></OrganiserOnly>} />
