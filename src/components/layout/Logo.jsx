@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { cx } from '../ui';
+import { AUDITIONS_APP } from '../../config';
 
 export function LogoMark({ className = 'h-10 w-10' }) {
   const gid = `lg-${useId().replace(/:/g, '')}`;
@@ -29,7 +30,7 @@ export default function Logo({ compact, dark, className }) {
           <p className={cx('truncate text-lg font-extrabold tracking-tight', dark ? 'text-white' : 'text-slate-900 dark:text-white')}>
             MyVote<span className="text-accent-600 dark:text-accent-500">Hub</span>
           </p>
-          <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">Events · Votes · Results</p>
+          <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">{AUDITIONS_APP ? 'Auditions' : 'Events · Votes · Results'}</p>
         </div>
       )}
     </div>

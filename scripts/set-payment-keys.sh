@@ -3,6 +3,7 @@
 #
 #   bash scripts/set-payment-keys.sh paystack     # Paystack secret key (sk_test_… or sk_live_…)
 #   bash scripts/set-payment-keys.sh hubtel       # Hubtel API ID/key, POS Sales ID, prepaid ID, relay
+#   bash scripts/set-payment-keys.sh whatsapp     # WhatsApp Cloud API token + phone number ID (auditions)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REF="${SUPABASE_REF:-jepkzvunetajsgscoelv}"
@@ -26,7 +27,13 @@ case "${1:-}" in
     askplain "Relay URL, e.g. https://relay.example.com/relay (Enter to skip)" HUBTEL_RELAY_URL
     if grep -q '^HUBTEL_RELAY_URL=' "$TMP"; then ask "Relay key (the RELAY_KEY you started the relay with)" HUBTEL_RELAY_KEY; fi
     ;;
-  *) echo "Usage: bash scripts/set-payment-keys.sh paystack|hubtel" >&2; exit 1 ;;
+  whatsapp)
+    echo "Meta → WhatsApp → API Setup. Use a permanent System User token. Inputs are hidden."
+    ask "WhatsApp access token" WHATSAPP_TOKEN
+    ask "Phone number ID" WHATSAPP_PHONE_ID
+    askplain "Template name (Enter for audition_update)" WHATSAPP_TEMPLATE
+    ;;
+  *) echo "Usage: bash scripts/set-payment-keys.sh paystack|hubtel|whatsapp" >&2; exit 1 ;;
 esac
 
 # A random key protects the Hubtel callback URLs; created once.

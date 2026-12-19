@@ -7,7 +7,10 @@ import { useCurrentUser, notificationsFor } from '../../data/selectors';
 import { navFor, navItem, MOBILE_TABS, ROLES } from '../../lib/nav';
 import { Avatar, Badge, cx } from '../ui';
 import Logo from './Logo';
-import { LIVE, ADMIN_APP, PUBLIC_SITE } from '../../config';
+import { LIVE, ADMIN_APP as ADMIN_ONLY, AUDITIONS_APP, PUBLIC_SITE } from '../../config';
+
+// The Admin and Auditions apps link out to the public voting site.
+const ADMIN_APP = ADMIN_ONLY || AUDITIONS_APP;
 
 function SidebarNav({ role, collapsed, onNavigate }) {
   return (

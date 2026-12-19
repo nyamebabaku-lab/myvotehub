@@ -54,12 +54,20 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk ../MyVoteHub-Admin.apk
           cp app/build/outputs/bundle/release/app-release.aab ../MyVoteHub-Admin.aab
 
+      - name: MyVoteHub Auditions (registration, screening, judging)
+        run: |
+          VITE_APP=auditions OUT_DIR=build/auditions npx vite build
+          APP=auditions npx cap sync android
+          cd android-auditions && chmod +x gradlew && ./gradlew --no-daemon assembleRelease bundleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../MyVoteHub-Auditions.apk
+          cp app/build/outputs/bundle/release/app-release.aab ../MyVoteHub-Auditions.aab
+
       - name: Publish release (download links always point to the newest)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="android-v1.0.${{ github.run_number }}"
-          gh release create "$TAG" MyVoteHub.apk MyVoteHub-Admin.apk MyVoteHub.aab MyVoteHub-Admin.aab \
+          gh release create "$TAG" MyVoteHub.apk MyVoteHub-Admin.apk MyVoteHub-Auditions.apk MyVoteHub.aab MyVoteHub-Admin.aab MyVoteHub-Auditions.aab \
             --title "MyVoteHub Android 1.0.${{ github.run_number }}" \
-            --notes "MyVoteHub.apk — voters, event organisers, team members and judges. MyVoteHub-Admin.apk — MyVoteHub Super Admin and staff. Allow 'Install unknown apps' when asked. The .aab files are for the Google Play Store." \
+            --notes "MyVoteHub.apk — voters, event organisers, team members and judges. MyVoteHub-Admin.apk — MyVoteHub Super Admin and staff. MyVoteHub-Auditions.apk — audition organisers (check-in scanner) and judges. Allow 'Install unknown apps' when asked. The .aab files are for the Google Play Store." \
             --latest

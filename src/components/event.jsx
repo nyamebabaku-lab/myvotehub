@@ -1,6 +1,6 @@
 // Building blocks shared by public and admin event screens.
 import { useEffect, useRef, useState } from 'react';
-import { Trophy, Crown, Tv, Vote, ImagePlus, Trash2 } from 'lucide-react';
+import { Trophy, Crown, Tv, Vote, ImagePlus, Trash2, Mic } from 'lucide-react';
 import { Badge, cx } from './ui';
 import { initials } from '../lib/format';
 import { eventPhase, PHASE } from '../lib/voting';
@@ -18,6 +18,7 @@ export const TYPE = {
   pageant: { label: 'Pageant', icon: Crown },
   reality: { label: 'Reality show', icon: Tv },
   poll: { label: 'Poll / Contest', icon: Vote },
+  audition: { label: 'Audition vote', icon: Mic },
 };
 
 export function Cover({ event, className, children, iconSize = 'h-16 w-16' }) {

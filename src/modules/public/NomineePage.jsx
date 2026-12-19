@@ -55,6 +55,7 @@ export default function NomineePage() {
               <p className="mt-4 text-xs font-bold uppercase tracking-widest text-brand-600">{category?.name}</p>
               <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">{nominee.name}</h1>
               {nominee.bio && <p className="mt-3 text-slate-600 dark:text-slate-300">{nominee.bio}</p>}
+              {nominee.videoUrl && <video src={nominee.videoUrl} controls playsInline preload="metadata" className="mt-4 max-h-80 w-full rounded-2xl bg-black" aria-label={`${nominee.name}'s audition video`} />}
               {nominee.status === 'evicted' ? (
                 <p className="mt-6 rounded-2xl bg-accent-50 p-4 text-sm font-bold text-accent-700 dark:bg-accent-500/10 dark:text-accent-300">This nominee was evicted in {event.rounds?.list.find((r) => r.n === nominee.evictedRound)?.label || 'an earlier round'}.</p>
               ) : (

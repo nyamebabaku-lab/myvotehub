@@ -6,6 +6,8 @@ import { reviewEvent } from '../../lib/events';
 import { fmtDate, fmtDateTime, money } from '../../lib/format';
 import { Badge, Button, Card, EmptyState, Field, Modal, PageHeader, Textarea, toast } from '../../components/ui';
 import { Cover, TYPE } from '../../components/event';
+import { LIVE } from '../../config';
+import AuditionApprovals from './AuditionApprovals';
 
 export default function Approvals() {
   const db = useDB();
@@ -15,6 +17,7 @@ export default function Approvals() {
   return (
     <>
       <PageHeader title="Event approvals" subtitle="Check each event before it goes public." />
+      {LIVE && <AuditionApprovals />}
       <div className="grid gap-4 lg:grid-cols-2">
         {pending.map((e) => {
           const co = db.companies.find((c) => c.id === e.companyId);

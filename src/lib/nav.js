@@ -1,4 +1,4 @@
-import { RadioTower, UserCheck, LayoutDashboard, Building2, CalendarCheck2, CalendarRange, Wallet, Receipt, ScrollText, Settings, Users, Gavel, Bell, ShieldCheck } from 'lucide-react';
+import { Mic, ScanLine, RadioTower, UserCheck, LayoutDashboard, Building2, CalendarCheck2, CalendarRange, Wallet, Receipt, ScrollText, Settings, Users, Gavel, Bell, ShieldCheck } from 'lucide-react';
 
 export const ROLES = {
   admin: { label: 'Super Admin' },
@@ -50,9 +50,27 @@ const NAV = {
   ],
 };
 
-export const navFor = (role) => NAV[role] || [];
+// The Auditions app has its own menu (same accounts).
+const AUD_NAV = {
+  organiser: [
+    { group: 'Auditions', items: [
+      { key: 'dashboard', label: 'My auditions', path: '/app', icon: Mic },
+      { key: 'checkin', label: 'Check-in', path: '/app/checkin', icon: ScanLine },
+      { key: 'notifications', label: 'Notifications', path: '/app/notifications', icon: Bell },
+    ] },
+  ],
+  judge: [
+    { group: 'Judging', items: [
+      { key: 'dashboard', label: 'Score auditions', path: '/app', icon: Gavel },
+      { key: 'notifications', label: 'Notifications', path: '/app/notifications', icon: Bell },
+    ] },
+  ],
+};
+const AUD = import.meta.env.VITE_APP === 'auditions';
+
+export const navFor = (role) => (AUD ? AUD_NAV[role] : NAV[role]) || [];
 export const canAccess = (role, key) => navFor(role).some((g) => g.items.some((i) => i.key === key));
-export const MOBILE_TABS = {
+export const MOBILE_TABS = AUD ? { organiser: ['dashboard', 'checkin', 'notifications'], judge: ['dashboard', 'notifications'] } : {
   admin: ['dashboard', 'accounts', 'approvals', 'withdrawals'],
   organiser: ['dashboard', 'events', 'wallet', 'transactions'],
   judge: ['dashboard', 'judging', 'notifications'],

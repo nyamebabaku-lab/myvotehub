@@ -2,11 +2,12 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Three apps from one codebase (VITE_APP): main → dist/, admin → dist/admin/, demo → dist/demo/.
+// Three apps from one codebase (VITE_APP): main → dist/, admin → dist/admin/, auditions → dist/auditions/, demo → dist/demo/.
 const APP = process.env.VITE_APP || 'demo';
 const META = {
   main: { name: 'MyVoteHub', short: 'MyVoteHub', desc: 'Vote for your favourite nominees, or run your own awards, pageant or reality show', out: 'dist' },
   admin: { name: 'MyVoteHub Admin', short: 'MVH Admin', desc: 'Approve accounts, review events and pay organisers', out: 'dist/admin' },
+  auditions: { name: 'MyVoteHub Auditions', short: 'MVH Auditions', desc: 'Register for auditions with a QR code, and run screening, judging and callbacks', out: 'dist/auditions' },
   demo: { name: 'MyVoteHub — Demo', short: 'MVH Demo', desc: 'Try MyVoteHub with demo events', out: 'dist/demo' },
 }[APP];
 
@@ -38,8 +39,8 @@ export default defineConfig({
         // The whole app (every page) is cached on first visit so it opens with no internet.
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
         // The main app's folder also holds the admin and demo apps; never cache or answer for them.
-        globIgnores: APP === 'main' ? ['admin/**', 'demo/**'] : [],
-        navigateFallbackDenylist: APP === 'main' ? [/\/admin\//, /\/demo\//] : [],
+        globIgnores: APP === 'main' ? ['admin/**', 'demo/**', 'auditions/**'] : [],
+        navigateFallbackDenylist: APP === 'main' ? [/\/admin\//, /\/demo\//, /\/auditions\//] : [],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         cleanupOutdatedCaches: true,
         navigateFallback: 'index.html',
