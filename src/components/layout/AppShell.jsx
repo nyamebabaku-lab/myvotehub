@@ -1,7 +1,8 @@
 import { useEffect, useState, Suspense } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Moon, Sun, Bell, LogOut, Menu, X, ChevronsLeft, ChevronsRight, Repeat, ChevronDown, Loader2, Globe, KeyRound } from 'lucide-react';
+import { Moon, Sun, Bell, LogOut, Menu, X, ChevronsLeft, ChevronsRight, Repeat, ChevronDown, Loader2, Globe, KeyRound, ExternalLink } from 'lucide-react';
 import { ChangePasswordModal } from '../PasswordForms';
+import { BioMenuItem, BioOffer } from '../Biometric';
 import { useDB, useSession } from '../../data/store';
 import { useCurrentUser, notificationsFor } from '../../data/selectors';
 import { navFor, navItem, MOBILE_TABS, ROLES } from '../../lib/nav';
@@ -19,7 +20,12 @@ function SidebarNav({ role, collapsed, onNavigate }) {
         <div key={g.group}>
           {!collapsed && <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-500">{g.group}</p>}
           <div className="space-y-1">
-            {g.items.map((it) => (
+            {g.items.map((it) => it.href ? (
+              <a key={it.key} href={it.href} target="_blank" rel="noreferrer" onClick={onNavigate} title={collapsed ? it.label : undefined} className={cx('nav-link', collapsed && 'justify-center px-0')}>
+                <it.icon className="h-[18px] w-[18px] shrink-0" />
+                {!collapsed && <><span className="truncate">{it.label}</span><ExternalLink className="ml-auto h-3.5 w-3.5 opacity-60" /></>}
+              </a>
+            ) : (
               <NavLink
                 key={it.key}
                 to={it.path}
@@ -158,6 +164,7 @@ export default function AppShell() {
                           <KeyRound className="h-4 w-4" /> Change password
                         </button>
                       )}
+                      {LIVE && <BioMenuItem user={user} onDone={() => setMenuOpen(false)} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/5" />}
                       <button onClick={signOut} className="flex w-full items-center gap-3 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-white/5">
                         <Repeat className="h-4 w-4" /> Switch account
                       </button>
@@ -193,6 +200,7 @@ export default function AppShell() {
           </button>
         </div>
       </nav>
+      {LIVE && <BioOffer user={user} />}
       {LIVE && <ChangePasswordModal open={pwOpen} onClose={() => setPwOpen(false)} />}
     </div>
   );

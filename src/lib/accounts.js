@@ -3,6 +3,8 @@ import { supabase, must } from './supabase';
 import { useDB, useSession } from '../data/store';
 import { fromRow } from '../data/mapping';
 import { startSync, stopSync, refresh } from '../data/sync';
+import { storeKey } from '../config';
+import { askBiometric, bioOnFor, markUnlocked, setParkedToken, turnOffBio, useBio } from './biometric';
 
 export const STATUS = {
   pending: { label: 'Waiting for approval', tone: 'amber' },
@@ -32,6 +34,7 @@ export async function enter(profile) {
 
 export async function signIn(email, password) {
   must(await supabase.auth.signInWithPassword({ email: clean(email), password }));
+  markUnlocked();
   return fetchProfile();
 }
 
@@ -44,6 +47,7 @@ async function signUpOrIn(email, password) {
   }
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('Could not sign in. Check your password.');
+  markUnlocked();
 }
 
 export async function registerCompany({ email, password, company, name, title, phone }) {
@@ -76,12 +80,67 @@ export async function requestAdmin({ email, password, name, phone }) {
   return fetchProfile();
 }
 
-export async function signOut() {
+/** `forget` also ends a session that fingerprint sign-in would otherwise keep on this phone. */
+export async function signOut({ forget = false } = {}) {
   stopSync();
-  await supabase.auth.signOut();
+  if (forget || !(await parkSession())) {
+    await supabase.auth.signOut();
+    localStorage.removeItem(storeKey('myvotehub-auth')); // with no internet, signOut leaves the session behind
+  }
   useSession.getState().logout();
   useDB.getState().clearPrivate();
   await startSync(null);
+}
+
+// ---------------------------------------------------------------- fingerprint sign-in (Android apps)
+/** Sign-out with fingerprint sign-in on: the session is put aside on this phone instead of being ended. */
+async function parkSession() {
+  await supabase.auth.stopAutoRefresh();
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session || !bioOnFor(data.session.user.id)) return false;
+    setParkedToken(data.session.refresh_token);
+    localStorage.removeItem(storeKey('myvotehub-auth'));
+    await supabase.realtime.setAuth();
+    return true;
+  } finally {
+    await supabase.auth.startAutoRefresh();
+  }
+}
+
+/** Brings the put-aside session back. The server still decides whether the account may enter. */
+export async function bioSignIn() {
+  await askBiometric('Sign in to MyVoteHub');
+  const token = useBio.getState().account?.refreshToken;
+  if (token) {
+    // Check the connection first: the auth library repeats a failed attempt's answer for a minute, even once back online.
+    const url = import.meta.env.VITE_SUPABASE_URL;
+    await fetch(`${url}/auth/v1/health`, { headers: { apikey: import.meta.env.VITE_SUPABASE_ANON_KEY }, cache: 'no-store' }).catch(() => {
+      throw new Error('No internet connection. Try again.');
+    });
+    const { error } = await supabase.auth.refreshSession({ refresh_token: token });
+    if (error) {
+      if (error.name === 'AuthRetryableFetchError') throw new Error('No internet connection. Try again.');
+      turnOffBio();
+      throw new Error('Your saved sign-in has ended. Sign in with your password, then turn fingerprint on again.');
+    }
+    setParkedToken(null);
+  }
+  const profile = await fetchProfile();
+  if (!profile) {
+    turnOffBio();
+    throw new Error('Sign in with your password, then turn fingerprint on again.');
+  }
+  markUnlocked();
+  return profile;
+}
+
+/** Removes the account from this phone and ends its session. */
+export async function forgetBio() {
+  const token = useBio.getState().account?.refreshToken;
+  turnOffBio();
+  if (token) await supabase.auth.refreshSession({ refresh_token: token }).catch(() => {});
+  await signOut({ forget: true });
 }
 
 export async function changePassword(next) {
@@ -100,6 +159,7 @@ export async function sendResetCode(email) {
 export async function resetWithCode(email, code, next) {
   if (next.length < 8) throw new Error('Use at least 8 characters');
   must(await supabase.auth.verifyOtp({ email: clean(email), token: code.trim(), type: 'recovery' }));
+  markUnlocked();
   await changePassword(next);
   return fetchProfile();
 }

@@ -16,7 +16,7 @@ export default function Approvals() {
   const recent = db.audit.filter((a) => a.action === 'Event approved' || a.action === 'Event rejected').slice(0, 6);
   return (
     <>
-      <PageHeader title="Event approvals" subtitle="Check each event before it goes public." />
+      <PageHeader title="Approvals" subtitle="Check each event and audition before it goes public." />
       {LIVE && <AuditionApprovals />}
       <div className="grid gap-4 lg:grid-cols-2">
         {pending.map((e) => {

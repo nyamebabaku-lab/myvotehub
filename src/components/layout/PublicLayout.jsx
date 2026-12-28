@@ -5,7 +5,7 @@ import { useSession } from '../../data/store';
 import { useCurrentUser } from '../../data/selectors';
 import { cx } from '../ui';
 import Logo from './Logo';
-import { LIVE, IS_NATIVE, APK_URL } from '../../config';
+import { LIVE, AUDITIONS_SITE, IS_NATIVE, APK_URL } from '../../config';
 import { useDB } from '../../data/store';
 
 const LINKS = [
@@ -94,6 +94,7 @@ export default function PublicLayout() {
           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-slate-600 dark:text-slate-300">
             <Link to="/explore">Events</Link>
             <Link to="/onboard">Host an event</Link>
+            {LIVE && <a href={AUDITIONS_SITE}>Auditions</a>}
             <Link to="/login">Organiser sign in</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>

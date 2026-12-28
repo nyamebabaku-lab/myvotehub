@@ -106,7 +106,7 @@ const actions = (set, get) => ({
 
   resetDemo: () => set({ ...initial() }),
   /** Live builds: forget everything private (on sign-out). */
-  clearPrivate: () => set({ users: [], payments: [], votes: [], withdrawals: [], audit: [], notifications: [], scores: [], judgeProgress: {} }),
+  clearPrivate: () => set({ me: null, users: [], payments: [], votes: [], withdrawals: [], audit: [], notifications: [], scores: [], judgeProgress: {} }),
   get,
 });
 

@@ -9,6 +9,7 @@ import { signOut, fetchProfile, enter, changePassword } from '../lib/accounts';
 import { Button, Card, toast } from './ui';
 import Logo from './layout/Logo';
 import { NewPasswordFields } from './PasswordForms';
+import { BioLock } from './Biometric';
 
 function Screen({ icon: Icon, tone, title, text }) {
   const recheck = async () => {
@@ -26,7 +27,7 @@ function Screen({ icon: Icon, tone, title, text }) {
         <p className="mt-2 text-sm text-slate-500">{text}</p>
         <div className="mt-6 flex justify-center gap-2">
           <Button variant="secondary" icon={RefreshCw} onClick={recheck}>Check again</Button>
-          <Button variant="soft-red" icon={LogOut} onClick={signOut}>Sign out</Button>
+          <Button variant="soft-red" icon={LogOut} onClick={() => signOut()}>Sign out</Button>
         </div>
       </Card>
     </div>
@@ -56,7 +57,7 @@ function MustChange() {
         <h1 className="mt-5 text-center text-xl font-extrabold text-slate-900 dark:text-white">Choose a new password</h1>
         <p className="mb-6 mt-2 text-center text-sm text-slate-500">You signed in with a temporary password from MyVoteHub. Pick your own to continue.</p>
         <NewPasswordFields onSubmit={save} busy={busy} label="Save and continue" />
-        <button type="button" onClick={signOut} className="mt-4 w-full text-center text-xs font-bold text-slate-400 hover:text-accent-600">Sign out</button>
+        <button type="button" onClick={() => signOut()} className="mt-4 w-full text-center text-xs font-bold text-slate-400 hover:text-accent-600">Sign out</button>
       </Card>
     </div>
   );
@@ -82,5 +83,5 @@ export default function AccountGate({ children }) {
   if (me.role !== 'admin' && company && company.status !== 'active')
     return <Screen icon={company.status === 'pending' ? Clock : Ban} tone="bg-amber-100 text-amber-700" title={company.status === 'pending' ? 'Company waiting for approval' : `Company ${company.status}`} text={company.statusReason || `${company.name} isn’t active on MyVoteHub right now.`} />;
   if (!user) return null;
-  return children;
+  return <BioLock userId={user.id}>{children}</BioLock>;
 }

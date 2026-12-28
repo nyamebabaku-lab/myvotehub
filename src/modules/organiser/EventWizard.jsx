@@ -142,7 +142,7 @@ export default function EventWizard() {
               <div className="sm:col-span-2">
                 <span className="label">Event type</span>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  {Object.entries(TYPE).map(([k, t]) => (
+                  {Object.entries(TYPE).filter(([k]) => k !== 'audition' || f.type === k).map(([k, t]) => (
                     <button key={k} type="button" onClick={() => setF((x) => ({ ...x, type: k, rounds: k === 'reality' && !x.rounds ? { current: 1, carryOver: false, autoEvict: 1, list: [{ n: 1, label: 'Week 1', closedAt: null }] } : x.rounds }))} className={cx('flex flex-col items-center gap-2 rounded-2xl border-2 p-3 text-sm font-bold transition', f.type === k ? 'border-brand-600 bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300' : 'border-slate-200 text-slate-600 dark:border-white/10 dark:text-slate-300')}>
                       <t.icon className="h-5 w-5" /> {t.label}
                     </button>
